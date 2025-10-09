@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"os"
 	"runtime/trace"
@@ -9,17 +10,29 @@ import (
 
 func foo(channel chan string) {
 	// TODO: Write an infinite loop of sending "pings" and receiving "pongs"
-
+	for {
+		fmt.Println("Foo is sending: ping")
+		channel <- "ping"
+		msg := <-channel
+		fmt.Println("Foo has received:", msg)
+	}
 }
 
 func bar(channel chan string) {
+	for {
+		msg := <-channel
+		fmt.Println("Bar has received:", msg)
+		fmt.Println("Bar is sending: pong")
+		channel <- "pong"
+	}
 	// TODO: Write an infinite loop of receiving "pings" and sending "pongs"
 }
 
 func pingPong() {
 	// TODO: make channel of type string and pass it to foo and bar
-	go foo(nil) // Nil is similar to null. Sending or receiving from a nil chan blocks forever.
-	go bar(nil)
+	messages := make(chan string)
+	go foo(messages) // Nil is similar to null. Sending or receiving from a nil chan blocks forever.
+	go bar(messages)
 	time.Sleep(500 * time.Millisecond)
 }
 
